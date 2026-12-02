@@ -1,98 +1,24 @@
-# AREX-Skill 化学/化工/分子/制药 仓库分档下载清单
+# AREX 源码快照与上游来源
 
-> **这份文件是给「AI 下载助手」看的。** 按 AREX-Skill 的 design 要求，**把三个档位分别下载到三个不同的文件夹**，并且**按每个仓库的用途判断该 clone 什么**（不是无脑全量拉取）。
+本表列出三个目录所收录的 57 个上游项目。S 档包括 MCP 工具与现成技能集合，A 档包括供进一步封装的核心库。要浏览全部 500 个候选仓库，请打开[完整清单](arex-chem-pharma-500.md)。
 
----
+## 一、读取快照与核对上游
 
-## 一、给 AI 的操作指引（请先读这段）
+本仓库已经保存了这批源码。使用 [README 的稀疏检出命令](README.md#在本地阅读) 即可按需阅读快照。已有本地副本时，可以从仓库根目录查询其中某个目录的文件。这里以热物性库为例。
 
-**你的任务**：把下面的 57 个仓库按三档下载到**用户指定文件夹**下的三个子文件夹里：
-
-| 档位 | 装入文件夹 | 数量 | clone 策略 |
-|------|-----------|------|-----------|
-| S 档 · 现成 MCP Server | `<TARGET>/s-mcp/` | 26 | **整仓浅克隆**（MCP server 是可运行程序，需全部源码） |
-| S 档 · 现成 Agent-Skills 库 | `<TARGET>/s-skills/` | 11 | **只取技能目录**（sparse-checkout，不夹带示例/模板等无关内容） |
-| A 档 · 核心库（供 DisCo 蒸馏） | `<TARGET>/a-libs/` | 20 | **整仓浅克隆源码**（蒸馏器需读源码+文档+示例+测试+配置） |
-
-**AREX-Skill 的 evidence-boundary 思路（为什么这样分）**：AREX 蒸馏技能时，只会把"可操作知识"（源码、文档、示例、测试、配置）纳入，而**排除**生成物、构建输出、vendored 依赖、本地环境、缓存、大工件等无关内容。所以——
-
-- MCP server 要**运行**，必须完整源码 → 整仓。
-- Agent-Skills 库本质是"技能集合"，**只需技能目录本身**（`SKILL.md + references/ + scripts/`），不需要库里的教程/模板/训练脚本 → 用 sparse-checkout 只取技能目录。
-- 核心库给 DisCo 蒸馏器用，蒸馏器要采样的就是源码组件的 evidence → 整仓源码；这些库的大权重/数据集通常在 git 之外（在 HuggingFace / Release 单独下载），所以 clone 本身不重。
-
-**执行方式（推荐，改动 `<TARGET>` 后可直接运行）**：
-
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-
-TARGET="/path/to/你的/目标文件夹"     # ← 改成用户指定的路径
-
-# 整仓浅克隆（MCP server / A 档核心库）
-fetch_full() { git clone --depth 1 "$1"; }
-
-# 只取技能目录：探测常见路径，失败回退整仓
-fetch_skill() {
-  git clone --depth 1 --filter=blob:none --sparse "$1"
-  local dir
-  dir=$(basename "$1")
-  ( cd "$dir" && for d in skills .claude/skills .agents/skills .continuing/skills; do
-      if git ls-tree -d HEAD "$d" >/dev/null 2>&1; then
-        git sparse-checkout set "$d"; echo "  [skill] $dir <- $d"; return
-      fi
-    done
-    git sparse-checkout disable; echo "  [skill] $dir <- 整仓（未发现技能子目录）" )
-}
-
-rm -rf "$TARGET/s-mcp" "$TARGET/s-skills" "$TARGET/a-libs"
-mkdir -p "$TARGET/s-mcp" "$TARGET/s-skills" "$TARGET/a-libs"
-
-# ---------- ① S 档 · MCP Server（整仓）→ s-mcp/ ----------
-cd "$TARGET/s-mcp"
-for r in cyanheads/pubmed-mcp-server Cicatriiz/healthcare-mcp-public patsnap/mcp \
-         cyanheads/clinicaltrialsgov-mcp-server variomeanalytics/bioinformatics-agent-skills \
-         Augmented-Nature/PubChem-MCP-Server tandemai-inc/rdkit-mcp-server PDBeurope/PDBe-MCP-Servers \
-         Augmented-Nature/AlphaFold-MCP-Server longevity-genie/gget-mcp AIB001/PRISM \
-         Augmented-Nature/PDB-MCP-Server biocontext-ai/registry \
-         Augmented-Nature/Augmented-Nature-UniProt-MCP-Server dovas-net/chimeraX-mcp \
-         nickzren/opentargets-mcp Arielbs/rosetta-mcp-server PhelanShao/xtb-mcp-server \
-         chemrich/MCPymol jasonkim8652/protein-design-mcp TakumiY235/uniprot-mcp-server \
-         dogeplusplus/bio-agents-mcp Augmented-Nature/OpenTargets-MCP-Server \
-         openpharma-org/drugbank-mcp-server qgeng1465/bio-mcp cyanheads/pubchem-mcp-server; do
-  fetch_full "https://github.com/$r.git"
-done
-
-# ---------- ② S 档 · Agent-Skills（只取技能目录）→ s-skills/ ----------
-cd "$TARGET/s-skills"
-for r in K-Dense-AI/scientific-agent-skills aipoch/medical-research-skills ai4s-research/open-science \
-         GPTomics/bioSkills ClawBio/ClawBio beita6969/ScienceClaw \
-         jaechang-hits/SciAgent-Skills K-Dense-AI/science-superpowers \
-         adaptyvbio/protein-design-skills jinzhezenggroup/computational-chemistry-agent-skills \
-         QSong-github/DrugClaw; do
-  fetch_skill "https://github.com/$r.git"
-done
-
-# ---------- ③ A 档 · 核心库（整仓源码，供蒸馏）→ a-libs/ ----------
-cd "$TARGET/a-libs"
-for r in rdkit/rdkit openbabel/openbabel datamol-io/datamol openmm/openmm \
-         MDAnalysis/mdanalysis mdtraj/mdtraj deepmodeling/deepmd-kit pyscf/pyscf psi4/psi4 \
-         gcorso/DiffDock gnina/gnina MolecularAI/aizynthfinder MolecularAI/REINVENT4 \
-         molecularsets/moses deepchem/deepchem DeepGraphLearning/torchdrug \
-         AstraZeneca/chemicalx mims-harvard/TDC facebookresearch/esm CalebBell/thermo; do
-  fetch_full "https://github.com/$r.git"
-done
-
-echo "全部完成。请核对：s-mcp/ 应有 26 个，s-skills/ 应有 11 个，a-libs/ 应有 20 个。"
+```sh
+git ls-tree --name-only HEAD:a-libs/thermo
 ```
 
-**注意事项**：
-- `s-skills/` 若整仓回退，属正常（有些库技能目录平铺在根下），已用 `--filter=blob:none` 控制体积。
-- 大仓库（`deepchem`、`esm`、`REINVENT4` 等）的模型权重/数据集不在 git 里，clone 不会很大；若用户后续要权重，另从 HuggingFace/Release 下载。
-- 完成后向用户汇报：`成功 N / 失败 M`，失败清单列出来。
+需要保存本版本收录的全部源码时，可在新的目录执行浅克隆。该操作会下载三个快照目录的内容。
 
----
+```sh
+git clone --depth 1 https://github.com/YitiAnz127/AREX-chem-skills.git AREX-chem-snapshots
+```
 
-## 二、S 档（37 个）—— 放进 Disco 即插即用
+要比较更新的上游代码，请使用下表的仓库地址，克隆到独立目录。表中的 clone 策略记录收录时计划保留的内容。遇到相近的仓库名时，请核对所有者；例如 `s-mcp/pubchem-mcp-server-cyanheads` 对应 `cyanheads/pubchem-mcp-server`。
+
+## 二、S 档（37 个）—— MCP 工具与技能集合
 
 ### 2.1 现成 MCP Server（26 个）→ `s-mcp/`，整仓
 
@@ -170,4 +96,4 @@ echo "全部完成。请核对：s-mcp/ 应有 26 个，s-skills/ 应有 11 个�
 
 ---
 
-*生成于 AREX-Skill 化学/化工/分子/制药领域可封装性普查。S 档=即插即用（MCP/SKILL），A 档=需 DisCo Creator 蒸馏的核心库。clone 策略遵循 AREX evidence-boundary：MCP 整仓运行、SKILL 只取技能目录、核心库整仓供蒸馏。所有链接由 GitHub 仓库元数据生成。*
+*来源：AREX-Skill 化学、化工、分子与制药领域可封装性普查。链接取自收录时的 GitHub 元数据。*

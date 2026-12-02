@@ -1,25 +1,21 @@
-﻿# 化学 / 化工 / 分子 / 制药 — Skills 仓库清单
+# 化学、化工、分子与制药仓库清单
 
-> 筛选自 4018 个检索仓库 / 1581 个领域相关仓库
->
-> **500 个去重规则**：每个仓库只归属一个主领域（跨领域重叠为 0），并按各子领域体量比例分配名额，保证 8 大子领域均匀覆盖。语言均为 Python / Jupyter（符合 DisCo 封装前提）。
->
-> **封装判定**：✅ = 可直接用 create-repo-skill 一键蒸馏（许可证可再分发）；⚠️ = 需预处理/无明确许可证/教程型，走 paper-skill 或 task-oriented 蒸馏。
+初筛记录包含 4018 个检索结果，其中 1581 个与领域相关。本表保留 500 个仓库，每项列在一个主领域下。星标数与封装标签均为收录时的记录。
 
-## 目录
-- [化学 / 化工 / 分子 / 制药 — Skills 仓库清单](#化学--化工--分子--制药--skills-仓库清单)
-  - [目录](#目录)
-  - [药物发现 drug-discovery  ](#药物发现-drug-discovery--)
-  - [量子化学 quantum-chem  ](#量子化学-quantum-chem--)
-  - [化学信息学 cheminformatics  ](#化学信息学-cheminformatics--)
-  - [材料信息学 materials  ](#材料信息学-materials--)
-  - [化学工程 chem-eng  ](#化学工程-chem-eng--)
-  - [分子模拟 molecular-sim  ](#分子模拟-molecular-sim--)
-  - [制药/ADMET pharma-admet  ](#制药admet-pharma-admet--)
-  - [蛋白质-配体 protein-ligand  ](#蛋白质-配体-protein-ligand--)
-  - [封装可行性说明](#封装可行性说明)
+## 按领域浏览
 
-## 药物发现 drug-discovery  <a id="drugdiscovery"></a>
+- [药物发现](#drugdiscovery)
+- [量子化学](#quantumchem)
+- [化学信息学](#cheminformatics)
+- [材料信息学](#materials)
+- [化学工程](#chemeng)
+- [分子模拟](#molecularsim)
+- [制药 / ADMET](#pharmaadmet)
+- [蛋白质–配体](#proteinligand)
+
+<a name="drugdiscovery"></a>
+
+## 药物发现 drug-discovery
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -125,7 +121,9 @@
 
 ---
 
-## 量子化学 quantum-chem  <a id="quantumchem"></a>
+<a name="quantumchem"></a>
+
+## 量子化学 quantum-chem
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -243,7 +241,9 @@
 
 ---
 
-## 化学信息学 cheminformatics  <a id="cheminformatics"></a>
+<a name="cheminformatics"></a>
+
+## 化学信息学 cheminformatics
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -344,7 +344,9 @@
 
 ---
 
-## 材料信息学 materials  <a id="materials"></a>
+<a name="materials"></a>
+
+## 材料信息学 materials
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -403,7 +405,9 @@
 
 ---
 
-## 化学工程 chem-eng  <a id="chemeng"></a>
+<a name="chemeng"></a>
+
+## 化学工程 chem-eng
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -454,7 +458,9 @@
 
 ---
 
-## 分子模拟 molecular-sim  <a id="molecularsim"></a>
+<a name="molecularsim"></a>
+
+## 分子模拟 molecular-sim
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -507,7 +513,9 @@
 
 ---
 
-## 制药/ADMET pharma-admet  <a id="pharmaadmet"></a>
+<a name="pharmaadmet"></a>
+
+## 制药/ADMET pharma-admet
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -550,7 +558,9 @@
 
 ---
 
-## 蛋白质-配体 protein-ligand  <a id="proteinligand"></a>
+<a name="proteinligand"></a>
+
+## 蛋白质-配体 protein-ligand
 
 | 仓库 | ⭐ | 简介 | 封装 |
 |---|---|---|---|
@@ -575,11 +585,9 @@
 
 ---
 
-## 封装可行性说明
+## 封装标签怎么读
 
-- **✅ 直接封装**：可 pip/conda/uv 安装的 Python 包，有 importable 模块 + API/CLI/examples 证据，许可证为 MIT/Apache/BSD/LGPL/MPL 等可再分发。
-- **⚠️ 需预处理**：
-one/缺许可证（可再分发性不明）、教程/Notebook/数据集、或强 copyleft（GPL/AGPL，可蒸馏但必须保留源许可证）。
-- 跨领域仓库（如既是药物发现又是量子化学）不在本 500 清单中，以确保去重。
+- **✅** 表示初筛时找到了可导入的模块、API、命令行入口或使用示例，并初步判断可封装。
+- **⚠️** 表示封装前仍需处理依赖、整理 Notebook 或数据，或核实许可条件。
 
-
+实际采用某项资源时，请查阅对应上游版本的安装说明及许可证。
